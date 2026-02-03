@@ -1,0 +1,40 @@
+You are working on a diagram drop library that handles placing model elements onto diagrams. The library supports UML-like elements such as Lifelines and Messages. Messages are relationship elements that connect between two Lifelines through MessageOccurrenceSpecification events.
+Problem Description:
+The library currently has an issue when attempting to drop a Message element that has only one end connected (either just a send event OR just a receive event, but not both). The drop operation should support partial connections, but currently it does not work correctly.
+Setup Instructions:
+1. Navigate to the diagram_drop directory
+2. Install the package: pip install -e .
+3. Run the tests to see the current behavior: pytest tests/ -v
+Expected Behavior:
+When running the tests, you should see:
+- ✅ test_drop_lifeline - PASSES
+- ✅ test_drop_message - PASSES (both ends connected)
+- ❌ test_drop_message_send_connected - Does not pass (only send end connected)
+- ❌ test_drop_message_received_connected - Does not pass (only receive end connected)
+Your Task:
+Fix the code so that all four tests pass. Messages should be droppable onto diagrams even when only one end is connected, or when both ends are connected.
+Key Areas to Investigate:
+1. The drop_message function in src/diagram_drop/drop.py
+2. The drop_relationship function in src/diagram_drop/drop.py
+3. The diagram_has_presentation helper function in src/diagram_drop/drop.py
+Requirements:
+- Do not modify test files
+- Maintain backward compatibility (existing passing tests must continue to pass)
+- The solution should handle None values gracefully
+- Follow the existing code style and patterns
+Verification:
+After making your changes:
+1. Run pytest tests/ -v 
+2. All 4 tests should pass
+3. No errors or exceptions should occur
+Hints:
+- Consider what happens when a Message has only one event (send OR receive, but not both)
+- Think about how to safely check if an element is None before accessing its attributes
+- The connection logic should conditionally connect only the ends that exist
+Deliverables:
+Please provide:
+1. A clear explanation of what was causing the issue
+2. The specific code changes you made (file paths and modified functions)
+3. Why your solution works
+4. Confirmation that all tests pass after your changes
+5. Well documention

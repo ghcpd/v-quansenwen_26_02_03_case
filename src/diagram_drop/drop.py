@@ -46,6 +46,8 @@ def diagram_has_presentation(diagram: Diagram, element: Base | None) -> Presenta
     
     Returns the presentation if found, None otherwise.
     """
+    if element is None:
+        return None
     return next((p for p in element.presentation if p.diagram is diagram), None)
 
 
@@ -53,12 +55,12 @@ def diagram_has_presentation(diagram: Diagram, element: Base | None) -> Presenta
 def drop_message(element: Message, diagram: Diagram, x: float, y: float) -> Presentation | None:
     """Drop a Message element onto a diagram.
     
-    Messages require both sendEvent and receiveEvent to be MessageOccurrenceSpecifications.
+    Messages can have sendEvent and/or receiveEvent connected.
     """
-    assert isinstance(element.sendEvent, MessageOccurrenceSpecification)
-    assert isinstance(element.receiveEvent, MessageOccurrenceSpecification)
+    head_element = element.sendEvent.covered if element.sendEvent else None
+    tail_element = element.receiveEvent.covered if element.receiveEvent else None
     return drop_relationship(
-        element, element.sendEvent.covered, element.receiveEvent.covered, diagram, x, y
+        element, head_element, tail_element, diagram, x, y
     )
 
 
@@ -72,15 +74,10 @@ def drop_relationship(
 ) -> Presentation | None:
     """Drop a relationship element connecting head and tail elements.
     
-    Both ends must have presentations on the diagram for the drop to succeed.
+    The ends are connected only if they have presentations on the diagram.
     """
     item_class = get_diagram_item(type(element))
     if not item_class:
-        return None
-
-    head_item = diagram_has_presentation(diagram, head_element)
-    tail_item = diagram_has_presentation(diagram, tail_element)
-    if not head_item or not tail_item:
         return None
 
     item = diagram.create(item_class)
@@ -89,7 +86,12 @@ def drop_relationship(
     item.matrix.translate(x, y)
     item.subject = element
 
-    connect(item, item.head, head_item)
-    connect(item, item.tail, tail_item)
+    head_item = diagram_has_presentation(diagram, head_element)
+    if head_item:
+        connect(item, item.head, head_item)
+
+    tail_item = diagram_has_presentation(diagram, tail_element)
+    if tail_item:
+        connect(item, item.tail, tail_item)
 
     return item
